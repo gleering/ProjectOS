@@ -56,6 +56,7 @@ $EDITOR objective.md
 projectos next                    # ONE next action (activates current-task.md)
 projectos done --note "shipped"   # complete → changelog → next action
 projectos idea "shiny thing"      # capture without losing focus
+projectos decide "SQLite for storage" --why "zero-ops"   # append-only memory
 
 # tell it how you are / what you're doing
 projectos checkin --energy low --time 15
@@ -78,7 +79,8 @@ Try it instantly on the bundled example: `cd examples/demo-project && projectos 
 | `next` | Show and activate the ONE next executable action |
 | `done [--note]` | Complete the current task, log to changelog, show what's next |
 | `idea "<text>"` | Capture to the backlog Inbox — never lost, never interrupts |
-| `checkin [--energy] [--time] [--focus]` | Update your cognitive state; `next` adapts to it |
+| `decide "<title>" [--why <text>]` | Record a decision (D-###) in decisions.md; retrieved into `ask` context by relevance |
+| `checkin [--energy] [--time] [--focus]` | Update your cognitive state; `next` adapts to it (readings decay — see below) |
 | `mode [intent]` | Show or set the working mode: `execution` `planning` `research` `maintenance` `review` |
 | `ask "<q>" [--provider] [--model] [--dry-run] [--verbose] [--json]` | Build minimal context and ask the configured AI |
 | `config [get\|set <key> <value>]` | `provider`, `model`, `tokenBudget`, `maxOutputTokens` |
@@ -112,7 +114,9 @@ Two independent pieces of user state, deliberately kept apart:
 
 - **Cognitive state** (`.projectos/cognitive.json`) — *how you are*: energy,
   available time, focus, streak, context switches. Versioned; evolves without
-  breaking older files.
+  breaking older files. Check-in readings are moment-bound: the available-time
+  window shrinks in real time and energy/focus expire after ~6 hours, so
+  yesterday's `--time 15` never filters today's tasks.
 - **Intent** (`.projectos/state.json`) — *what you're trying to do*:
   `execution | planning | research | maintenance | review`.
 
@@ -140,7 +144,8 @@ main flow. Run any command with `--events` to watch the bus.
 
 Current event catalog (`src/core/events.ts`):
 `WorkspaceInitialized` · `TaskSelected` · `TaskCompleted` · `IdeaCaptured` ·
-`CognitiveStateChanged` · `IntentChanged` · `ContextBuilt` · `CompletionReceived`
+`DecisionRecorded` · `CognitiveStateChanged` · `IntentChanged` · `ContextBuilt` ·
+`CompletionReceived`
 
 ## Module map
 

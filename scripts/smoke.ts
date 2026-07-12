@@ -18,18 +18,20 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'projectos-smoke-'));
 let step = '';
 
 function cli(args: string[], expectFailure = false): string {
+  let output: string;
   try {
-    const output = execFileSync('node', [cliPath, ...args], {
+    output = execFileSync('node', [cliPath, ...args], {
       cwd: dir,
       encoding: 'utf8',
       env: { ...process.env, NO_COLOR: '1' },
     });
-    assert.ok(!expectFailure, `expected failure but succeeded: ${args.join(' ')}`);
-    return output;
   } catch (error) {
     if (expectFailure) return String((error as { stderr?: string }).stderr ?? '');
     throw error;
   }
+  // Outside the try: this assertion must not be swallowed by the catch above.
+  assert.ok(!expectFailure, `expected failure but succeeded: ${args.join(' ')}`);
+  return output;
 }
 
 function read(relative: string): string {
@@ -88,21 +90,38 @@ try {
   const cognitive = JSON.parse(read('.projectos/cognitive.json')) as {
     streak: { current: number };
     energy: string;
+    checkedInAt?: string;
   };
   assert.equal(cognitive.streak.current, 1);
   assert.equal(cognitive.energy, 'low');
+  assert.ok(cognitive.checkedInAt, 'checkin must record its timestamp');
+
+  step = 'decide';
+  const decideOut = cli(['decide', 'Use SQLite for storage', '--why', 'zero-ops local persistence']);
+  assert.match(decideOut, /D-001 recorded/);
+  assert.match(read('decisions.md'), /## D-001 — \d{4}-\d{2}-\d{2} — Use SQLite for storage/);
 
   step = 'ask --dry-run';
   const dryOut = cli(['ask', '--dry-run', 'What is the objective?']);
   assert.match(dryOut, /Total ≈ \d+ tokens/);
+
+  step = 'ask --dry-run retrieves the relevant decision';
+  const decisionDry = cli(['ask', '--dry-run', 'Which storage engine did we pick?']);
+  assert.match(decisionDry, /decision:D-001/);
 
   step = 'ask (mock)';
   const askOut = cli(['ask', '--provider', 'mock', 'What is the objective?']);
   assert.match(askOut, /\[mock\] query: What is the objective\?/);
   assert.match(askOut, /objective/);
 
+  step = 'drain quick tasks until only oversized work remains';
+  cli(['done']); // completes the auto-activated inbox idea
+  const drainOut = cli(['done']); // completes the last inbox idea; T-002 (~2h) does not fit 15 min
+  assert.match(drainOut, /none fit your current window/);
+
   step = 'done without active task fails cleanly';
-  cli(['done'], true);
+  const failOut = cli(['done'], true);
+  assert.match(failOut, /No active task/);
 
   step = 'real providers (optional)';
   for (const [env, provider] of [

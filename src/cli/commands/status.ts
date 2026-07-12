@@ -74,5 +74,9 @@ export function registerStatus(program: Command, ctx: CliContext): void {
       out.dim(
         `Stable context ≈ ${contextTokens} tokens (budget ${config.tokenBudget}, provider ${config.provider}).`,
       );
+      if (contextTokens > config.tokenBudget) {
+        out.warn('Stable context exceeds the token budget — `ask` will trim it to fit.');
+        out.hint('Tighten objective/architecture/decisions, or `projectos config set tokenBudget <n>`.');
+      }
     });
 }

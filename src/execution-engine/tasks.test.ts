@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Task } from '../core/types.js';
 import {
+  addChangelogEntry,
   addTaskToBucket,
   completeTaskInBacklog,
   formatTaskLine,
@@ -104,5 +105,33 @@ describe('mutations', () => {
     const target = { ...(tasks.find((t) => t.id === 'T-001') as Task), line: 0 };
     const updated = completeTaskInBacklog(SAMPLE, target);
     expect(parseBacklog(updated).tasks.find((t) => t.id === 'T-001')?.bucket).toBe('done');
+  });
+});
+
+describe('addChangelogEntry', () => {
+  const CHANGELOG = '# Changelog\n\n## 2026-07-11\n- [T-001] Older work\n';
+
+  it('creates the day heading at the end when the day is new', () => {
+    const updated = addChangelogEntry(CHANGELOG, '2026-07-12', '- [T-002] New work');
+    expect(updated).toContain('## 2026-07-12\n- [T-002] New work\n');
+    expect(updated.indexOf('2026-07-11')).toBeLessThan(updated.indexOf('2026-07-12'));
+  });
+
+  it('prepends under an existing day heading', () => {
+    const updated = addChangelogEntry(CHANGELOG, '2026-07-11', '- [T-002] Newer work');
+    expect(updated).toContain('## 2026-07-11\n- [T-002] Newer work\n- [T-001] Older work');
+  });
+
+  it('inserts entries with replacement-pattern characters verbatim', () => {
+    const entry = "- [T-002] Fix pricing ($& and $' were eaten before)";
+    const updated = addChangelogEntry(CHANGELOG, '2026-07-11', entry);
+    expect(updated).toContain(entry);
+  });
+
+  it('does not mistake a longer heading for the day heading', () => {
+    const raw = '# Changelog\n\n### 2026-07-11 retro notes\n';
+    const updated = addChangelogEntry(raw, '2026-07-11', '- [T-002] New work');
+    expect(updated).toContain('### 2026-07-11 retro notes\n');
+    expect(updated).toContain('\n## 2026-07-11\n- [T-002] New work\n');
   });
 });

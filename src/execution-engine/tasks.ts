@@ -133,6 +133,28 @@ export function completeTaskInBacklog(raw: string, task: Task): string {
 }
 
 // ---------------------------------------------------------------------------
+// changelog.md
+// ---------------------------------------------------------------------------
+
+/**
+ * Prepend an entry under the day's heading, creating the heading at the end
+ * of the file when the day is new. Line-exact splicing on purpose:
+ * String.replace would mangle notes containing `$&`-style patterns and match
+ * the day inside longer headings.
+ */
+export function addChangelogEntry(raw: string, isoDate: string, entry: string): string {
+  const lines = raw.split('\n');
+  const dayHeading = `## ${isoDate}`;
+  const headingIndex = lines.findIndex((line) => line.trim() === dayHeading);
+  if (headingIndex === -1) {
+    const separator = raw.endsWith('\n') ? '' : '\n';
+    return `${raw}${separator}\n${dayHeading}\n${entry}\n`;
+  }
+  lines.splice(headingIndex + 1, 0, entry);
+  return lines.join('\n');
+}
+
+// ---------------------------------------------------------------------------
 // current-task.md
 // ---------------------------------------------------------------------------
 

@@ -71,6 +71,14 @@ describe('pickNext', () => {
     expect(pickNext(tasks, advisor({ preferQuickWins: true }), emptyState).task?.id).toBe('T-2');
   });
 
+  it('falls back to priority and age when quick-win efforts are unknown', () => {
+    const tasks = [
+      task({ id: 'T-1', priority: 2, line: 1 }),
+      task({ id: 'T-2', priority: 1, line: 2 }),
+    ];
+    expect(pickNext(tasks, advisor({ preferQuickWins: true }), emptyState).task?.id).toBe('T-2');
+  });
+
   it('reports constrainedOut when constraints filter everything', () => {
     const tasks = [task({ id: 'T-1', effortMin: 120 })];
     const result = pickNext(tasks, advisor({ maxEffortMin: 10 }), emptyState);

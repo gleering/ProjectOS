@@ -38,6 +38,11 @@ export function registerCheckin(program: Command, ctx: CliContext): void {
         }
         state.availableTimeMin = minutes;
       }
+      if (options.energy || options.focus || options.time !== undefined) {
+        // Readings decay from this moment (freshness.ts); a bare `checkin`
+        // must not make yesterday's values look fresh again.
+        state.checkedInAt = now();
+      }
 
       saveCognitiveState(workspace.root, state);
       ctx.bus.publish({ type: 'CognitiveStateChanged', at: now(), state });

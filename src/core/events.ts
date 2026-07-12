@@ -12,6 +12,7 @@ export type DomainEvent =
   | { type: 'TaskSelected'; at: string; taskId: string; intent: Intent }
   | { type: 'TaskCompleted'; at: string; taskId: string; note?: string }
   | { type: 'IdeaCaptured'; at: string; taskId: string; whileActive?: string }
+  | { type: 'DecisionRecorded'; at: string; decisionId: string; title: string }
   | { type: 'CognitiveStateChanged'; at: string; state: CognitiveState }
   | { type: 'IntentChanged'; at: string; intent: Intent }
   | { type: 'ContextBuilt'; at: string; totalTokens: number; segmentIds: string[] }

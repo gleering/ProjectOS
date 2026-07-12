@@ -96,10 +96,14 @@ export function maxTaskIdIn(text: string): number {
   return max;
 }
 
-/** Allocate the next stable decision id (D-###); persists the counter. */
-export function nextDecisionId(workspaceRoot: string): string {
+/**
+ * Allocate the next stable decision id (D-###); persists the counter. Pass
+ * the highest id already present (e.g. hand-written decisions.md entries) so
+ * allocation never collides with ids the counter has not seen.
+ */
+export function nextDecisionId(workspaceRoot: string, atLeast = 0): string {
   const state = readState(workspaceRoot);
-  state.decisionCounter += 1;
+  state.decisionCounter = Math.max(state.decisionCounter, atLeast) + 1;
   writeState(workspaceRoot, state);
   return `D-${String(state.decisionCounter).padStart(3, '0')}`;
 }

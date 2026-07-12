@@ -46,8 +46,10 @@ function compareTasks(a: Task, b: Task, constraints: ExecutionConstraints): numb
   if (bucketDiff !== 0) return bucketDiff;
 
   if (constraints.preferQuickWins) {
-    const effortDiff = (a.effortMin ?? Infinity) - (b.effortMin ?? Infinity);
-    if (effortDiff !== 0) return effortDiff;
+    // Unknown efforts sort last; comparing them via subtraction yields NaN.
+    const aEffort = a.effortMin ?? Infinity;
+    const bEffort = b.effortMin ?? Infinity;
+    if (aEffort !== bEffort) return aEffort < bEffort ? -1 : 1;
   }
 
   if (a.priority !== b.priority) return a.priority - b.priority;

@@ -6,6 +6,7 @@ import type {
   Task,
 } from '../core/types.js';
 import { assessTask } from './assess.js';
+import { effectiveCognitiveState } from './freshness.js';
 import { present } from './present.js';
 import { loadCognitiveState, saveCognitiveState } from './state.js';
 import type { CognitiveEngine, IdeaGuidance, Presentation, TaskAssessment } from './types.js';
@@ -16,12 +17,15 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const STREAK_WINDOW_MS = 2 * DAY_MS;
 
 export class DefaultCognitiveEngine implements CognitiveEngine {
+  // Check-in readings decay over time (freshness.ts), so every method that
+  // interprets them works on the effective state, not the persisted one.
   constraints(state: CognitiveState): ExecutionConstraints {
+    const current = effectiveCognitiveState(state);
     const constraints: ExecutionConstraints = {};
-    if (state.availableTimeMin !== undefined) {
-      constraints.maxEffortMin = state.availableTimeMin;
+    if (current.availableTimeMin !== undefined) {
+      constraints.maxEffortMin = current.availableTimeMin;
     }
-    if (state.energy === 'low' || state.focusLevel === 'low') {
+    if (current.energy === 'low' || current.focusLevel === 'low') {
       constraints.preferQuickWins = true;
       constraints.maxEffortMin = Math.min(constraints.maxEffortMin ?? 25, 25);
     }
@@ -29,7 +33,7 @@ export class DefaultCognitiveEngine implements CognitiveEngine {
   }
 
   assessTask(task: Task, state: CognitiveState): TaskAssessment {
-    return assessTask(task, state);
+    return assessTask(task, effectiveCognitiveState(state));
   }
 
   present(
@@ -38,7 +42,7 @@ export class DefaultCognitiveEngine implements CognitiveEngine {
     state: CognitiveState,
     intent: Intent,
   ): Presentation {
-    return present(task, assessment, state, intent);
+    return present(task, assessment, effectiveCognitiveState(state), intent);
   }
 
   onIdea(text: string, state: CognitiveState): IdeaGuidance {

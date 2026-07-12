@@ -123,6 +123,8 @@ export interface CognitiveState {
   energy?: Level;
   availableTimeMin?: number;
   focusLevel?: Level;
+  /** When the user last checked in; readings decay from this moment (freshness.ts). */
+  checkedInAt?: string;
   activeTaskId?: string;
   /** Bounded window of recent activity (most recent last). */
   recentEvents: CognitiveEventRecord[];

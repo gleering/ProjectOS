@@ -4,6 +4,7 @@ import { ProjectOSError } from '../../core/errors.js';
 import { now } from '../../core/events.js';
 import { pickNext } from '../../execution-engine/prioritize.js';
 import {
+  addChangelogEntry,
   clearCurrentTask,
   completeTaskInBacklog,
   parseBacklog,
@@ -41,15 +42,8 @@ export function registerDone(program: Command, ctx: CliContext): void {
 
       const at = now();
       const today = at.slice(0, 10);
-      const changelogRaw = workspace.readRaw('changelog');
-      const dayHeading = `## ${today}`;
       const entry = `- [${current.taskId}] ${title}${options.note ? ` (${options.note})` : ''}`;
-      workspace.writeRaw(
-        'changelog',
-        changelogRaw.includes(dayHeading)
-          ? changelogRaw.replace(dayHeading, `${dayHeading}\n${entry}`)
-          : `${changelogRaw}${changelogRaw.endsWith('\n') ? '' : '\n'}\n${dayHeading}\n${entry}\n`,
-      );
+      workspace.writeRaw('changelog', addChangelogEntry(workspace.readRaw('changelog'), today, entry));
 
       clearCurrentTask(workspace);
       ctx.bus.publish({ type: 'TaskCompleted', at, taskId: current.taskId, note: options.note });
