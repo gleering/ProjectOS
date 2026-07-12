@@ -1,0 +1,56 @@
+{
+  "name": "projectos",
+  "version": "0.1.0",
+  "description": "Open-source execution layer between a human, their projects, and any AI model. The project — not the chat — is the source of truth.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "projectos": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsx src/cli/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint src scripts",
+    "format": "prettier --write \"src/**/*.ts\" \"scripts/**/*.ts\"",
+    "smoke": "npm run build && tsx scripts/smoke.ts"
+  },
+  "keywords": [
+    "ai",
+    "cli",
+    "context",
+    "execution",
+    "focus",
+    "adhd-friendly",
+    "llm",
+    "anthropic",
+    "openrouter"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gleering/ProjectOS.git"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.57.0",
+    "commander": "^13.1.0",
+    "gray-matter": "^4.0.3",
+    "picocolors": "^1.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "eslint": "^9.28.0",
+    "prettier": "^3.5.3",
+    "tsup": "^8.5.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.33.0",
+    "vitest": "^3.2.0"
+  }
+}

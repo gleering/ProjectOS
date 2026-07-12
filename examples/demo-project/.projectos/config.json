@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "provider": "anthropic",
+  "tokenBudget": 8000,
+  "maxOutputTokens": 4096
+}
